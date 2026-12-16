@@ -17,6 +17,7 @@ Documentación de un quad de carreras reciclado con una controladora **CC3D**
 
 ## Documentos
 
+- [docs/flasheo.md](docs/flasheo.md): **guía paso a paso** para instalar el Configurator, flashear Betaflight 3.2.5 (con el bootloader de OpenPilot o por serie) y configurar el dron.
 - [docs/pinout.md](docs/pinout.md): conectores de la CC3D, pines del micro, timers y ADC.
 - [docs/cableado.md](docs/cableado.md): cómo cablear motores, receptor, divisor de VBAT en este dron, y qué cambiar si el receptor ya está conectado en S1-S6.
 - [docs/configuracion-cli.md](docs/configuracion-cli.md): comandos CLI de Betaflight 3.2.5 para esta configuración.
