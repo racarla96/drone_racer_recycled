@@ -1,26 +1,33 @@
 # Firmware Betaflight 3.2.5 para CC3D
 
-Copia de los ficheros oficiales de la release
-[Betaflight v3.2.5](https://github.com/betaflight/betaflight/releases/tag/v3.2.5),
-descargados el 16/12/2026 de:
+| Fichero | Origen | Cuándo usarlo | SHA-256 |
+|---|---|---|---|
+| `betaflight_3.2.5_CC3D_OPBL_fixed.hex` | **Recompilado** desde el tag `v3.2.5` con un parche (ver abajo) | La placa conserva el bootloader de OpenPilot/LibrePilot (caso de este dron). Se flashea con [tools/opdfu](../tools/opdfu/) | `3ed2de6950c9bcf96db3b23bd56d87704a786b778eeb04317afd3ab81a9fdb46` |
+| `betaflight_3.2.5_CC3D.hex` | Oficial, [release v3.2.5](https://github.com/betaflight/betaflight/releases/tag/v3.2.5) | Placa sin bootloader de OpenPilot. En F1 solo se flashea por serie: adaptador USB-serie en el puerto Main y pads BOOT0 puenteados al encender. **Borra el bootloader de OpenPilot** | `3a755e5ff582f9f7c77a243d627c5f8adc729232597ed9ac4bd5654e10ab2b99` |
 
-- https://github.com/betaflight/betaflight/releases/download/v3.2.5/betaflight_3.2.5_CC3D.hex
-- https://github.com/betaflight/betaflight/releases/download/v3.2.5/betaflight_3.2.5_CC3D_OPBL.hex
+## Por qué no está el CC3D_OPBL oficial
 
-| Fichero | Cuándo usarlo | SHA-256 |
-|---|---|---|
-| `betaflight_3.2.5_CC3D.hex` | Sin bootloader de OpenPilot: usa el bootloader de ST del micro, que en F1 solo funciona por serie (adaptador USB-serie en el puerto Main y pads BOOT0 puenteados al encender) | `3a755e5ff582f9f7c77a243d627c5f8adc729232597ed9ac4bd5654e10ab2b99` |
-| `betaflight_3.2.5_CC3D_OPBL.hex` | La placa conserva el bootloader de OpenPilot/LibrePilot (OPBL); se flashea por USB sin puentear nada | `1be2af075ea11fe9c73ad258af797790e4525205c6ff770ab45471eaada89dea` |
+El `betaflight_3.2.5_CC3D_OPBL.hex` de la release oficial **no sirve con el bootloader de
+OpenPilot**: está enlazado en `0x08000000` en vez de `0x08003000` (su vector de reset es
+`0x08012A5D`). La causa es `make/mcu/STM32F1.mk` de la v3.2.5: la línea
+`LD_SCRIPT = ..._128k.ld` está después del `ifeq ($(OPBL),yes)` y pisa el linker script
+`_opbl.ld`. Comprobado en el código y en el propio hex.
 
-Si la placa venía con OpenPilot o LibrePilot y no sabes cuál tiene, empieza por la versión
-**OPBL**. La versión OPBL quita algunas funciones para caber (ayuda de la CLI, 4way BLHeli,
-algunos protocolos serie), pero nada de lo que usa este dron.
+El hex `_fixed` está compilado con
+[`tools/opdfu/betaflight_3.2.5_opbl_linker.patch`](../tools/opdfu/betaflight_3.2.5_opbl_linker.patch),
+que solo envuelve esa línea en `ifneq ($(OPBL),yes)`. Queda enlazado en `0x08003000`.
+Diferencias con un build oficial: GCC 13.2 con `-fcommon` en vez de GCC 6.3.
+**Sin probar en la placa.** Instrucciones de compilación en
+[tools/opdfu/README.md](../tools/opdfu/README.md).
 
 ## Cómo flashear
 
-Con el **Configurator 10.8.0**, pestaña *Firmware Flasher*: **Load Firmware [Local]**,
-elegir el `.hex`, marcar *Full chip erase* y pulsar *Flash Firmware*. Así no depende de que
-el Configurator encuentre la versión en Internet.
+- **Con bootloader de OpenPilot (OPBL):** Betaflight Configurator no puede flashear la placa.
+  Se usa `tools/opdfu/opdfu_flash.py`, que hace lo mismo que la pestaña Firmware de
+  LibrePilot GCS. El bootloader de OpenPilot no se toca, así que si algo sale mal se vuelve a
+  flashear con el script o con LibrePilot.
+- **Sin bootloader de OpenPilot:** Configurator 10.8.0, *Firmware Flasher*,
+  **Load Firmware [Local]** con `betaflight_3.2.5_CC3D.hex`, por serie como se indica arriba.
 
 Comprobar la integridad antes de flashear:
 
@@ -31,5 +38,5 @@ Get-FileHash betaflight_3.2.5_CC3D.hex      # Windows PowerShell
 
 ## Licencia
 
-Betaflight es software libre bajo **GPL v3**. El código fuente de esta versión está en
-https://github.com/betaflight/betaflight/tree/v3.2.5.
+Betaflight es software libre bajo **GPL v3**. Código fuente:
+https://github.com/betaflight/betaflight/tree/v3.2.5 (más el parche indicado).

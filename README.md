@@ -8,7 +8,7 @@ Documentación de un quad de carreras reciclado con una controladora **CC3D**
 | Elemento | Valor |
 |---|---|
 | Controladora | CC3D (STM32F103CB, MPU6000 por SPI, flash M25P16) |
-| Firmware | Betaflight **3.2.5** (última con target CC3D; API MSP 1.36). Hex: `betaflight_3.2.5_CC3D.hex` o `betaflight_3.2.5_CC3D_OPBL.hex` |
+| Firmware | Betaflight **3.2.5** (última con target CC3D; API MSP 1.36). Con bootloader de OpenPilot: `firmware/betaflight_3.2.5_CC3D_OPBL_fixed.hex` (el OPBL oficial está mal enlazado) |
 | Configurator | **10.8.0** recomendado (10.5.1 y 10.2.0 también valen). Desde 10.9.0 exige API 1.41 (BF 4.0) y **no conecta** |
 | Bastidor | Quad X, 4 motores |
 | Radio | Receptor PWM paralelo de 6 canales |
@@ -21,7 +21,8 @@ Documentación de un quad de carreras reciclado con una controladora **CC3D**
 - [docs/cableado.md](docs/cableado.md): cómo cablear motores, receptor, divisor de VBAT en este dron, y qué cambiar si el receptor ya está conectado en S1-S6.
 - [docs/configuracion-cli.md](docs/configuracion-cli.md): comandos CLI de Betaflight 3.2.5 para esta configuración.
 - [docs/verificacion-bf-3.2.5.md](docs/verificacion-bf-3.2.5.md): lo comprobado en el código fuente de Betaflight 3.2.5 y por qué el cableado es así.
-- [firmware/](firmware/): los `.hex` oficiales de Betaflight 3.2.5 para CC3D y CC3D_OPBL, con su origen y SHA-256.
+- [firmware/](firmware/): hex de Betaflight 3.2.5 (CC3D oficial y CC3D_OPBL corregido), con origen y SHA-256.
+- [tools/opdfu/](tools/opdfu/): flasheador en Python por el bootloader de OpenPilot (como LibrePilot GCS).
 - [tools/msp/](tools/msp/): cliente MSP v1 mínimo en Python para leer datos de la placa por USB.
 
 ## Estado
@@ -32,6 +33,7 @@ Documentación de un quad de carreras reciclado con una controladora **CC3D**
 | Receptor PWM: CH1 en Out5, CH2-CH6 en S2-S6 | Remapeo con `resource PWM`, **sin probar en la placa** |
 | VBAT en Out6 (PA2) | **Sin probar en la placa** |
 | Script MSP | **Sin probar en la placa** |
+| Hex OPBL corregido y flasheador opdfu | **Sin probar en la placa** (probado contra un bootloader simulado) |
 
 ## Fuentes
 

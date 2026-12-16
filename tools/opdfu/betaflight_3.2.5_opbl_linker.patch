@@ -1,0 +1,14 @@
+diff --git a/make/mcu/STM32F1.mk b/make/mcu/STM32F1.mk
+index b952900..74b5d78 100644
+--- a/make/mcu/STM32F1.mk
++++ b/make/mcu/STM32F1.mk
+@@ -39,7 +39,9 @@ DEVICE_STDPERIPH_SRC := $(DEVICE_STDPERIPH_SRC) \
+ 
+ endif
+ 
++ifneq ($(OPBL),yes)
+ LD_SCRIPT       = $(LINKER_DIR)/stm32_flash_f103_$(FLASH_SIZE)k.ld
++endif
+ ARCH_FLAGS      = -mthumb -mcpu=cortex-m3
+ 
+ ifeq ($(DEVICE_FLAGS),)
