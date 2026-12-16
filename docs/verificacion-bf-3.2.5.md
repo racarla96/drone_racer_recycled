@@ -65,17 +65,15 @@ no hay choque.
 - `validateAndFixConfig` con `RX_PARALLEL_PWM` en F1 fuerza el sensor de corriente por ADC
   a `NONE` y quita `RSSI_ADC` y `SOFTSERIAL`, pero **no** toca la medida de voltaje.
 
-## 4. El buzzer se puede mover a cualquier pin
+## 4. Las entradas PWM se pueden reordenar
 
-- La CLI tiene el recurso `BEEPER` (pin por defecto PA15, que en la CC3D no sale a ningún
-  conector).
-- `beeperInit` ([`drivers/sound_beeper.c`](https://github.com/betaflight/betaflight/blob/v3.2.5/src/main/drivers/sound_beeper.c))
-  lo usa como GPIO normal, sin timer, así que no choca con nada.
-- Por defecto es drenador abierto y activo a nivel bajo
-  ([`io/beeper.c`](https://github.com/betaflight/betaflight/blob/v3.2.5/src/main/io/beeper.c)).
-  Los ajustes `beeper_inversion` y `beeper_od` lo cambian.
-- PB4 (Out5) no sirve para el buzzer porque es la entrada PWM 6. Se usa PB6 (S1), libre
-  después de `resource MOTOR 5 NONE`.
+- La CLI tiene el recurso `PWM 1..8` (`pwmConfig.ioTags`), que acepta cualquier pin de la
+  tabla de timers. Así el CH1 puede ir en Out5 (PB4) y el resto en S2-S6 sin cambiar el
+  orden de los canales.
+- Al asignar un pin que ya tiene otra entrada PWM, `resourceCheck` deja esa otra entrada en
+  `NONE` y avisa con `NOTE`. En la secuencia de [configuracion-cli.md](configuracion-cli.md)
+  todos los pines quedan asignados al final.
+- Este dron no lleva buzzer: el pin `BEEPER` se queda en PA15, que no sale a ningún conector.
 
 ## 5. Comportamiento con batería baja
 

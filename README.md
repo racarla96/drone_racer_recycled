@@ -13,12 +13,12 @@ Documentación de un quad de carreras reciclado con una controladora **CC3D**
 | Bastidor | Quad X, 4 motores |
 | Radio | Receptor PWM paralelo de 6 canales |
 | Batería | Solo se mide el voltaje (VBAT); sin sensor de corriente |
-| Buzzer | Sí, en un pin libre mediante transistor |
+| Buzzer | No |
 
 ## Documentos
 
 - [docs/pinout.md](docs/pinout.md): conectores de la CC3D, pines del micro, timers y ADC.
-- [docs/cableado.md](docs/cableado.md): cómo cablear motores, receptor, divisor de VBAT y buzzer en este dron.
+- [docs/cableado.md](docs/cableado.md): cómo cablear motores, receptor, divisor de VBAT en este dron, y qué cambiar si el receptor ya está conectado en S1-S6.
 - [docs/configuracion-cli.md](docs/configuracion-cli.md): comandos CLI de Betaflight 3.2.5 para esta configuración.
 - [docs/verificacion-bf-3.2.5.md](docs/verificacion-bf-3.2.5.md): lo comprobado en el código fuente de Betaflight 3.2.5 y por qué el cableado es así.
 - [tools/msp/](tools/msp/): cliente MSP v1 mínimo en Python para leer datos de la placa por USB.
@@ -28,9 +28,8 @@ Documentación de un quad de carreras reciclado con una controladora **CC3D**
 | Parte | Estado |
 |---|---|
 | Motores M1-M4 en Out1-Out4 | Configuración por defecto de BF |
-| Receptor PWM en S2-S6 + Out5 | Configuración por defecto de BF, **sin probar en la placa** |
+| Receptor PWM: CH1 en Out5, CH2-CH6 en S2-S6 | Remapeo con `resource PWM`, **sin probar en la placa** |
 | VBAT en Out6 (PA2) | **Sin probar en la placa** |
-| Buzzer en S1 (PB6) | **Sin probar en la placa** |
 | Script MSP | **Sin probar en la placa** |
 
 ## Fuentes
