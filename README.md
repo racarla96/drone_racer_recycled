@@ -21,6 +21,7 @@ Documentación de un quad de carreras reciclado con una controladora **CC3D**
 - [docs/cableado.md](docs/cableado.md): cómo cablear motores, receptor, divisor de VBAT en este dron, y qué cambiar si el receptor ya está conectado en S1-S6.
 - [docs/configuracion-cli.md](docs/configuracion-cli.md): comandos CLI de Betaflight 3.2.5 para esta configuración.
 - [docs/verificacion-bf-3.2.5.md](docs/verificacion-bf-3.2.5.md): lo comprobado en el código fuente de Betaflight 3.2.5 y por qué el cableado es así.
+- [firmware/](firmware/): los `.hex` oficiales de Betaflight 3.2.5 para CC3D y CC3D_OPBL, con su origen y SHA-256.
 - [tools/msp/](tools/msp/): cliente MSP v1 mínimo en Python para leer datos de la placa por USB.
 
 ## Estado
