@@ -3,10 +3,11 @@
 Pasos para dejar una CC3D con Betaflight 3.2.5 y la configuración de este dron, desde un PC
 con **Linux** (probado en Ubuntu). Al final hay notas para Windows.
 
-**Estado:** los pasos 1 a 4A están **probados en la placa real** (16/12/2026: escritura,
-CRC y verificación byte a byte correctos, firmware arrancado). La conexión con el
-Configurator (paso 5) y la configuración (pasos 6 y 7) todavía no se han probado. El paso 4B
-no se ha probado.
+**Estado (16/12/2026):** los pasos 1 a 3 y la **escritura** del paso 4A están probados en la
+placa real (CRC y verificación byte a byte correctos). **Problema abierto:** después del
+flasheo Betaflight no parece arrancar: solo vuelve a aparecer el bootloader (USB `20a0:415b`)
+y nunca el puerto de Betaflight (`0483:5740`). Se sospecha del hex `_fixed` (compilado con
+GCC 13) y se está investigando. Los pasos 5 a 7 y el 4B no se han probado.
 
 ## 0. Qué hace falta
 

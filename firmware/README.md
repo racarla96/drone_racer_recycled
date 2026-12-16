@@ -17,7 +17,7 @@ El hex `_fixed` está compilado con
 [`tools/opdfu/betaflight_3.2.5_opbl_linker.patch`](../tools/opdfu/betaflight_3.2.5_opbl_linker.patch),
 que solo envuelve esa línea en `ifneq ($(OPBL),yes)`. Queda enlazado en `0x08003000`.
 Diferencias con un build oficial: GCC 13.2 con `-fcommon` en vez de GCC 6.3.
-**Flasheado con éxito en la placa real** el 16/12/2026 (escritura y verificación correctas, el firmware arranca); falta confirmar la conexión con el Configurator. Instrucciones de compilación en
+**Problema abierto (16/12/2026):** se escribe bien en la placa real (CRC y verificación correctos), pero **Betaflight no arranca**: solo reaparece el bootloader. Se sospecha del build con GCC 13; no lo uses como firmware funcional hasta que esto se resuelva. Instrucciones de compilación en
 [tools/opdfu/README.md](../tools/opdfu/README.md).
 
 ## Cómo flashear
