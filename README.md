@@ -8,7 +8,7 @@ Documentación de un quad de carreras reciclado con una controladora **CC3D**
 | Elemento | Valor |
 |---|---|
 | Controladora | CC3D (STM32F103CB, MPU6000 por SPI, flash M25P16) |
-| Firmware | Betaflight **3.2.5** (última con target CC3D; API MSP 1.36). Con bootloader de OpenPilot: `firmware/betaflight_3.2.5_CC3D_OPBL_fixed.hex` (el OPBL oficial está mal enlazado) |
+| Firmware | Betaflight **3.2.5** (última con target CC3D; API MSP 1.36). Hex oficial `firmware/betaflight_3.2.5_CC3D.hex`, flasheado por serie (sin el bootloader de OpenPilot) |
 | Configurator | **10.8.0** recomendado (10.5.1 y 10.2.0 también valen). Desde 10.9.0 exige API 1.41 (BF 4.0) y **no conecta** |
 | Bastidor | Quad X, 4 motores |
 | Radio | Receptor PWM paralelo de 6 canales |
@@ -34,6 +34,7 @@ Documentación de un quad de carreras reciclado con una controladora **CC3D**
 | Receptor PWM: CH1 en Out5, CH2-CH6 en S2-S6 | Remapeo con `resource PWM`, **sin probar en la placa** |
 | VBAT en Out6 (PA2) | **Sin probar en la placa** |
 | Script MSP | **Sin probar en la placa** |
+| Flasheo por serie del hex CC3D oficial | **Pendiente de probar** |
 | Flasheador opdfu | **Probado en la placa** (escritura y verificación correctas) |
 | Hex OPBL corregido | **No arranca** en la placa: se escribe bien pero Betaflight no inicia. En investigación |
 

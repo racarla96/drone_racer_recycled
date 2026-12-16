@@ -2,8 +2,8 @@
 
 | Fichero | Origen | Cuándo usarlo | SHA-256 |
 |---|---|---|---|
-| `betaflight_3.2.5_CC3D_OPBL_fixed.hex` | **Recompilado** desde el tag `v3.2.5` con un parche (ver abajo) | La placa conserva el bootloader de OpenPilot/LibrePilot (caso de este dron). Se flashea con [tools/opdfu](../tools/opdfu/) | `3ed2de6950c9bcf96db3b23bd56d87704a786b778eeb04317afd3ab81a9fdb46` |
-| `betaflight_3.2.5_CC3D.hex` | Oficial, [release v3.2.5](https://github.com/betaflight/betaflight/releases/tag/v3.2.5) | Placa sin bootloader de OpenPilot. En F1 solo se flashea por serie: adaptador USB-serie en el puerto Main y pads BOOT0 puenteados al encender. **Borra el bootloader de OpenPilot** | `3a755e5ff582f9f7c77a243d627c5f8adc729232597ed9ac4bd5654e10ab2b99` |
+| `betaflight_3.2.5_CC3D.hex` | Oficial, [release v3.2.5](https://github.com/betaflight/betaflight/releases/tag/v3.2.5) | **Vía elegida para este dron.** Se flashea por serie: adaptador USB-serie en el puerto Main y pads SBL/BOOT0 puenteados al encender. **Borra el bootloader de OpenPilot.** Pendiente de probar | `3a755e5ff582f9f7c77a243d627c5f8adc729232597ed9ac4bd5654e10ab2b99` |
+| `betaflight_3.2.5_CC3D_OPBL_fixed.hex` | **Recompilado** desde el tag `v3.2.5` con un parche (ver abajo) | Para conservar el bootloader de OpenPilot, con [tools/opdfu](../tools/opdfu/). **No funciona por ahora**: se escribe bien pero Betaflight no arranca | `3ed2de6950c9bcf96db3b23bd56d87704a786b778eeb04317afd3ab81a9fdb46` |
 
 ## Por qué no está el CC3D_OPBL oficial
 
@@ -22,12 +22,13 @@ Diferencias con un build oficial: GCC 13.2 con `-fcommon` en vez de GCC 6.3.
 
 ## Cómo flashear
 
-- **Con bootloader de OpenPilot (OPBL):** Betaflight Configurator no puede flashear la placa.
-  Se usa `tools/opdfu/opdfu_flash.py`, que hace lo mismo que la pestaña Firmware de
-  LibrePilot GCS. El bootloader de OpenPilot no se toca, así que si algo sale mal se vuelve a
-  flashear con el script o con LibrePilot.
-- **Sin bootloader de OpenPilot:** Configurator 10.8.0, *Firmware Flasher*,
-  **Load Firmware [Local]** con `betaflight_3.2.5_CC3D.hex`, por serie como se indica arriba.
+Paso a paso en [docs/flasheo.md](../docs/flasheo.md). Resumen de la vía principal:
+
+```
+stm32flash -w firmware/betaflight_3.2.5_CC3D.hex -v -g 0x0 /dev/ttyUSB0
+```
+
+con el adaptador USB-serie en el puerto Main y BOOT0 puenteado.
 
 Comprobar la integridad antes de flashear:
 

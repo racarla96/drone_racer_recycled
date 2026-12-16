@@ -3,16 +3,20 @@
 Pasos para dejar una CC3D con Betaflight 3.2.5 y la configuración de este dron, desde un PC
 con **Linux** (probado en Ubuntu). Al final hay notas para Windows.
 
-**Estado (16/12/2026):** los pasos 1 a 3 y la **escritura** del paso 4A están probados en la
-placa real (CRC y verificación byte a byte correctos). **Problema abierto:** después del
-flasheo Betaflight no parece arrancar: solo vuelve a aparecer el bootloader (USB `20a0:415b`)
-y nunca el puerto de Betaflight (`0483:5740`). Se sospecha del hex `_fixed` (compilado con
-GCC 13) y se está investigando. Los pasos 5 a 7 y el 4B no se han probado.
+**Estado (16/12/2026):**
+- **Vía principal: flasheo por serie** del hex `CC3D` oficial (paso 3). Quita el bootloader de
+  OpenPilot. **Pendiente de probar** en la placa.
+- **Vía OPBL (paso 4): no funciona por ahora.** `opdfu_flash.py` escribe y verifica bien en
+  la placa real, pero el hex `_fixed` no arranca Betaflight (solo reaparece el bootloader
+  `20a0:415b`, nunca `0483:5740`). Causa sin aclarar.
+- Pasos 5 a 7 sin probar.
 
 ## 0. Qué hace falta
 
 - La CC3D, **sin batería** y sin hélices. Solo cable USB.
 - Un cable micro-USB **de datos** (muchos solo cargan).
+- Para la vía serie: un **adaptador USB-serie de 3,3 V** (FTDI, CP2102, CH340...), un cable
+  JST-SH de 4 pines para el puerto Main y `stm32flash` (`sudo apt install stm32flash`).
 - Este repo clonado. Si lo clonas desde cero: el repo usa formato SHA-256, `git clone`
   funciona normal, pero si haces `git init` a mano usa `--object-format=sha256`.
 - Python 3 (sin librerías extra).
@@ -46,86 +50,90 @@ Para probar sin cerrar sesión: `sudo chmod 666 /dev/ttyACM0` (se pierde al desc
 Si ModemManager está activo puede apropiarse del puerto: `sudo systemctl stop ModemManager`
 mientras trabajas.
 
-## 3. Saber qué bootloader tiene la placa
+## 3. Flashear por serie con BOOT0 (vía principal)
 
-Las CC3D de fábrica, o las que han usado OpenPilot/LibrePilot, tienen el **bootloader de
-OpenPilot (OPBL)**. Con él, **Betaflight Configurator no puede flashear la placa**: ese
-bootloader habla un protocolo propio por USB HID que solo entienden LibrePilot GCS y
-[tools/opdfu](../tools/opdfu/).
+**Pendiente de probar en la placa.**
 
-Comprobación (solo lee, no escribe nada):
+Se escribe el hex `CC3D` oficial (`firmware/betaflight_3.2.5_CC3D.hex`) con el bootloader de
+fábrica del STM32, que en el F103 solo funciona por la UART1 (puerto Main). Consecuencias:
+
+- **Borra el bootloader de OpenPilot.** Volver a LibrePilot exige reinstalar su bootloader
+  por serie o con un ST-Link.
+- Las futuras actualizaciones también serán por serie con BOOT0 (no por USB).
+- A cambio se usa el firmware oficial sin recompilar, con todo lo que el OPBL quitaba
+  (passthrough BLHeli, más receptores serie).
+- El hex `CC3D` ocupa unos 128 KB (128 208 bytes de datos): no cabe con el bootloader de OpenPilot, así que
+  `opdfu_flash.py` lo rechaza.
+
+### Conexión
+
+| Adaptador USB-serie (3,3 V) | Puerto Main de la CC3D |
+|---|---|
+| GND | Pin 1 (negro) GND |
+| RX | Pin 3 (azul) TX, PA9 |
+| TX | Pin 4 (naranja) RX, PA10 |
+| VCC | **No conectar** (la placa se alimenta por USB) |
+
+### Pasos
+
+1. Conecta el adaptador al PC y al puerto Main como en la tabla. Comprueba su puerto:
+   `ls /dev/ttyUSB*` (normalmente `/dev/ttyUSB0`).
+2. Puentea los pads **SBL / BOOT0** de la CC3D y, con el puente puesto, conecta el USB de la
+   placa. Arranca en el bootloader de ST (el LED no parpadea como siempre).
+3. Comprueba que responde:
+   ```
+   stm32flash /dev/ttyUSB0
+   ```
+   Debe identificar un STM32F10x medium-density (128 KB).
+4. Si la flash está protegida contra lectura (el comando anterior o la escritura dan error de
+   protección), quítala. **Esto borra toda la flash**:
+   ```
+   stm32flash -u /dev/ttyUSB0
+   ```
+   y vuelve a conectar el USB con el puente puesto.
+5. Escribe, verifica y arranca:
+   ```
+   stm32flash -w firmware/betaflight_3.2.5_CC3D.hex -v -g 0x0 /dev/ttyUSB0
+   ```
+6. Quita el puente BOOT0, desconecta el adaptador y reconecta el USB. Betaflight debe aparecer
+   como `/dev/ttyACM0` (`lsusb`: `0483:5740`).
+
+También se puede hacer desde el Configurator (*Firmware Flasher* → **Load Firmware [Local]**,
+puerto del adaptador, *Manual baud rate* 115200, *Full chip erase*), pero `stm32flash` da más
+información si algo falla.
+
+## 4. Vía alternativa: bootloader de OpenPilot (no funciona por ahora)
+
+**No usar de momento.** La herramienta [tools/opdfu](../tools/opdfu/) escribe y verifica bien
+el hex `firmware/betaflight_3.2.5_CC3D_OPBL_fixed.hex` en la placa real, pero Betaflight no
+arranca después: solo reaparece el bootloader. La causa no está aclarada. Se documenta por si
+se resuelve, porque esta vía conserva el bootloader de OpenPilot y permite flashear por USB.
+
+Para saber si una placa tiene el bootloader de OpenPilot (solo lee, no escribe nada):
 
 ```
 cd tools/opdfu
 sudo python3 opdfu_flash.py --info
 ```
 
-El script pide desconectar el USB y volver a conectarlo: el bootloader solo está activo
-**unos 6 segundos** después de enchufar, y el script le habla en cuanto aparece. No hace
-falta indicar puerto; lo busca solo por el ID USB de OpenPilot (`20a0`).
-
-Salida esperada con una CC3D con OPBL:
+El script pide desconectar y reconectar el USB: el bootloader solo está activo **unos 6
+segundos** tras enchufar. Salida con una CC3D con OPBL (probado en la placa real):
 
 ```
-Hay una placa OpenPilot conectada (/dev/hidraw1), pero está ejecutando su firmware, no el bootloader.
-Desconecta el USB...
-Esperando al bootloader... conecta ahora la CC3D por USB (60 s).
 Detectada en /dev/hidraw1 (PID 415b).
 Bootloader v4, placa tipo 0x04 rev 2, 118684 bytes para firmware, CRC actual 0x........
 Estado: DFUidle
 ```
 
-- **Sale eso** → la placa tiene OPBL: sigue en el paso 4A.
-- **No detecta nada en 60 s** → la placa no tiene OPBL (o el cable no es de datos): paso 4B.
-
-Para no usar `sudo`, crea `/etc/udev/rules.d/45-openpilot.rules` con
-`SUBSYSTEM=="hidraw", ATTRS{idVendor}=="20a0", MODE="0666"` y reconecta la placa.
-
-## 4A. Flashear con el bootloader de OpenPilot (recomendado)
-
-Usa el hex **corregido** `firmware/betaflight_3.2.5_CC3D_OPBL_fixed.hex`. El
-`CC3D_OPBL.hex` oficial de la release 3.2.5 está mal enlazado y no arranca con este
-bootloader (ver [firmware/README.md](../firmware/README.md)); el script lo rechaza.
+Flasheo (escritura probada, arranque **no**):
 
 ```
-cd tools/opdfu
-python3 opdfu_flash.py --dry-run ../../firmware/betaflight_3.2.5_CC3D_OPBL_fixed.hex   # revisa el archivo
 sudo python3 opdfu_flash.py ../../firmware/betaflight_3.2.5_CC3D_OPBL_fixed.hex
 ```
 
-Conecta la placa cuando lo pida (si sigue en el bootloader tras `--info`, no hace falta).
-El script borra, escribe con una barra "Escribiendo", el bootloader comprueba el CRC, relee
-con una barra "Verificando" y arranca el firmware. Debe terminar con:
-
-```
-Escritura correcta (CRC 0x9E9EC58B comprobado por el bootloader).
-Verificación correcta: la flash coincide byte a byte.
-Firmware arrancado. Ya puedes abrir Betaflight Configurator (puerto /dev/ttyACM*).
-```
-
-El bootloader de OpenPilot **no se toca**: si algo falla, se repite el flasheo con el mismo
-script o se vuelve a LibrePilot GCS.
-
-Más opciones y detalles: [tools/opdfu/README.md](../tools/opdfu/README.md).
-
-## 4B. Alternativa: flashear por serie con BOOT0 (sin OPBL)
-
-Para placas sin bootloader de OpenPilot, o si se quiere el hex `CC3D` normal (sin las
-limitaciones del OPBL). **Esto borra el bootloader de OpenPilot**: después ya no se podrá
-volver a LibrePilot sin reprogramarlo por serie o SWD.
-
-El STM32F1 no tiene DFU por USB; su bootloader de fábrica solo funciona por serie (UART1):
-
-1. Adaptador USB-serie de 3,3 V conectado al puerto **Main**: TX del adaptador → RX (pin 4,
-   naranja), RX del adaptador → TX (pin 3, azul), GND → GND (pin 1). La placa alimentada por
-   USB.
-2. Puentea los pads **BOOT0** de la placa (o a 3,3 V) y enciende la placa: arranca en el
-   bootloader de ST.
-3. En el Configurator, *Firmware Flasher*: **Load Firmware [Local]** con
-   `firmware/betaflight_3.2.5_CC3D.hex`, elige el puerto del adaptador
-   (`/dev/ttyUSB0`), activa *Manual baud rate* (115200), marca *Full chip erase* y
-   *Flash Firmware*.
-4. Quita el puente BOOT0 y reconecta por USB: Betaflight aparece como `/dev/ttyACM0`.
+El `CC3D_OPBL.hex` oficial de la release 3.2.5 está mal enlazado y el script lo rechaza (ver
+[firmware/README.md](../firmware/README.md)). Detalles en
+[tools/opdfu/README.md](../tools/opdfu/README.md).
 
 ## 5. Conectar el Configurator
 
@@ -177,7 +185,6 @@ con divisor 10 kΩ / 1 kΩ. El cableado está en [cableado.md](cableado.md).
 
 - El `.zip` o el instalador de Configurator 10.8.0 para Windows funciona; el puerto sale
   como `COMx`. Si no aparece, instala el driver VCP de ST.
-- `opdfu_flash.py` usa `/dev/hidraw*` y **solo funciona en Linux**. LibrePilot GCS espera
-  ficheros `.opfw`, no `.hex`, así que no sirve directamente con el hex corregido. En Windows
-  lo más sencillo es flashear desde un Linux (otra máquina o un live USB) y volver a Windows
-  para el Configurator.
+- La vía serie funciona igual desde el Configurator en Windows (puerto `COMx` del adaptador).
+  `stm32flash` también existe para Windows.
+- `opdfu_flash.py` usa `/dev/hidraw*` y **solo funciona en Linux**.
