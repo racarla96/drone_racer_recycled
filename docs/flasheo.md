@@ -3,8 +3,10 @@
 Pasos para dejar una CC3D con Betaflight 3.2.5 y la configuración de este dron, desde un PC
 con **Linux** (probado en Ubuntu). Al final hay notas para Windows.
 
-**Estado:** los pasos 1 a 3 se han hecho en la placa real (el bootloader responde a `--info`).
-El flasheo (paso 4) y lo que sigue todavía **no se han probado en la placa**.
+**Estado:** los pasos 1 a 4A están **probados en la placa real** (16/12/2026: escritura,
+CRC y verificación byte a byte correctos, firmware arrancado). La conexión con el
+Configurator (paso 5) y la configuración (pasos 6 y 7) todavía no se han probado. El paso 4B
+no se ha probado.
 
 ## 0. Qué hace falta
 

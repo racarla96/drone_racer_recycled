@@ -45,8 +45,10 @@ Resultado: enlazado en `0x08003000`, 114 289 bytes, config en `0x0801F800`.
 
 ## Limitaciones (léelas)
 
-- **No está probado en una placa real.** El protocolo se ha probado contra un simulador
-  del bootloader escrito a partir de `op_dfu.c` de LibrePilot.
+- **Probado en una CC3D real** (bootloader v4, tipo 0x04 rev 2) el 16/12/2026: `--info`,
+  borrado, escritura, CRC y verificación byte a byte correctos, y el firmware arranca. Antes
+  se probó contra un simulador del bootloader escrito a partir de `op_dfu.c` de LibrePilot.
+  Solo se ha probado en Linux.
 - El hex está compilado con GCC 13.2 (`-fcommon`), no con el GCC 6.3 que usaba Betaflight 3.2.5.
 - El riesgo es bajo: el bootloader de OpenPilot no se toca. Si el firmware no arranca, se
   vuelve a flashear con el mismo script (o se vuelve a LibrePilot).

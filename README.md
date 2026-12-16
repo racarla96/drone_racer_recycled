@@ -34,7 +34,7 @@ Documentación de un quad de carreras reciclado con una controladora **CC3D**
 | Receptor PWM: CH1 en Out5, CH2-CH6 en S2-S6 | Remapeo con `resource PWM`, **sin probar en la placa** |
 | VBAT en Out6 (PA2) | **Sin probar en la placa** |
 | Script MSP | **Sin probar en la placa** |
-| Hex OPBL corregido y flasheador opdfu | **Sin probar en la placa** (probado contra un bootloader simulado) |
+| Hex OPBL corregido y flasheador opdfu | **Probado en la placa** (flasheo y verificación correctos, 16/12/2026) |
 
 ## Fuentes
 
