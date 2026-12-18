@@ -1,0 +1,75 @@
+diff --git a/make/mcu/STM32F1.mk b/make/mcu/STM32F1.mk
+index b952900..324fd3c 100644
+--- a/make/mcu/STM32F1.mk
++++ b/make/mcu/STM32F1.mk
+@@ -39,7 +39,9 @@ DEVICE_STDPERIPH_SRC := $(DEVICE_STDPERIPH_SRC) \
+ 
+ endif
+ 
++ifneq ($(OPBL),yes)
+ LD_SCRIPT       = $(LINKER_DIR)/stm32_flash_f103_$(FLASH_SIZE)k.ld
++endif
+ ARCH_FLAGS      = -mthumb -mcpu=cortex-m3
+ 
+ ifeq ($(DEVICE_FLAGS),)
+diff --git a/src/main/fc/fc_init.c b/src/main/fc/fc_init.c
+index eb4d6d3..693acd9 100644
+--- a/src/main/fc/fc_init.c
++++ b/src/main/fc/fc_init.c
+@@ -242,6 +242,45 @@ void spiPreInit(void)
+ }
+ #endif
+ 
++#if defined(OPBL) && defined(STM32F10X)
++/*
++ * El bootloader de OpenPilot, antes de saltar, resetea los perifericos APB
++ * y escribe USB->CNTR = 0. Eso deja el transceptor USB encendido (con el
++ * pull-up externo de D+), asi que el PC nunca ve una desconexion y sigue
++ * creyendo que hay un bootloader. Mientras el transceptor esta encendido,
++ * PA12 no se puede controlar como GPIO.
++ * Igual que PIOS_USB_Reenumerate() de LibrePilot: apagar el transceptor
++ * (FRES|PDWN), forzar D+ (PA12) a 0 unos ms y soltarlo.
++ */
++#ifndef OPBL_USB_PULSE_MS
++#define OPBL_USB_PULSE_MS 100
++#endif
++#define OPBL_USB_CNTR (*(volatile uint32_t *)0x40005C40)
++#define OPBL_USB_ISTR (*(volatile uint32_t *)0x40005C44)
++static void opblUsbReenumerate(void)
++{
++    RCC_APB1PeriphClockCmd(RCC_APB1Periph_USB, ENABLE);
++    NVIC_DisableIRQ(USB_LP_CAN1_RX0_IRQn);
++    NVIC_DisableIRQ(USB_HP_CAN1_TX_IRQn);
++    OPBL_USB_CNTR = 0x0003;  // CNTR_FRES | CNTR_PDWN
++    OPBL_USB_ISTR = 0;
++
++    RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA, ENABLE);
++    GPIO_InitTypeDef gpio;
++    gpio.GPIO_Pin = GPIO_Pin_12;
++    gpio.GPIO_Speed = GPIO_Speed_50MHz;
++    gpio.GPIO_Mode = GPIO_Mode_Out_PP;
++    GPIOA->BRR = GPIO_Pin_12;
++    GPIO_Init(GPIOA, &gpio);
++
++    delay(OPBL_USB_PULSE_MS);
++
++    gpio.GPIO_Mode = GPIO_Mode_IN_FLOATING;
++    GPIO_Init(GPIOA, &gpio);
++    delay(10);
++}
++#endif
++
+ void init(void)
+ {
+ #ifdef USE_HAL_DRIVER
+@@ -255,6 +294,10 @@ void init(void)
+     // initialize IO (needed for all IO operations)
+     IOInitGlobal();
+ 
++#if defined(OPBL) && defined(STM32F10X)
++    opblUsbReenumerate();
++#endif
++
+ #ifdef USE_HARDWARE_REVISION_DETECTION
+     detectHardwareRevision();
+ #endif
